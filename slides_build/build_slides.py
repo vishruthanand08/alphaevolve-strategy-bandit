@@ -8,7 +8,7 @@
 
 Text that depends on the experiment lives in results_text.json.
 
-  python3 build_slides.py
+  python3 build_slides.py && python3 to_gt.py
 """
 import json
 import os
@@ -22,7 +22,7 @@ from pptx_tools import (clone_slide, delete_shape, move_slide, replace_in_runs,
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(HERE, "orig.pptx")
-OUT = os.path.join(ROOT, "deliverables", "AlphaEvolve Final Presentation.pptx")
+OUT = os.path.join(HERE, "_base.pptx")  # restyled onto the GT template by to_gt.py
 FIG = os.path.join(ROOT, "results", "figures")
 R = json.load(open(os.path.join(HERE, "results_text.json")))
 

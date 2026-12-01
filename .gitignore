@@ -12,3 +12,4 @@ third_party/deepmind_alphaevolve/
 deliverables/
 results_test/
 report/*.pdf.bak
+slides_build/_base.pptx
