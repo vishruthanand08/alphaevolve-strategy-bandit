@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.DS_Store
+report/*.aux
+report/*.log
+report/*.out
+.venv/
+slides_build/*.png
+slides_build/preview*
+script_build/node_modules/
+third_party/deepmind_alphaevolve/
+deliverables/
+results_test/
+report/*.pdf.bak

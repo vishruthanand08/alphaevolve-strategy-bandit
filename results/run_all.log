@@ -1,0 +1,15 @@
+baseline seed0 exit=0
+bandit seed0 exit=0
+best_of_n seed0 exit=0
+baseline seed1 exit=0
+bandit seed1 exit=0
+best_of_n seed1 exit=0
+baseline seed2 exit=0
+bandit seed2 exit=0
+best_of_n seed2 exit=0
+baseline seed3 exit=0
+bandit seed3 exit=0
+best_of_n seed3 exit=0
+baseline seed4 exit=0
+bandit seed4 exit=0
+best_of_n seed4 exit=0

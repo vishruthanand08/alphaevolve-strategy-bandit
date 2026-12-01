@@ -1,0 +1,192 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{graphicx,booktabs,amsmath,hyperref,xcolor,caption,enumitem,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.3em}
+\captionsetup{font=small,skip=3pt}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\emergencystretch=3em
+\title{\vspace{-1.6em}\textbf{Learning What to Ask: A UCB Instruction Bandit for AlphaEvolve}}
+\author{Srikar Nimmagadda \quad Vishruth Anand \quad Pranav Nandakumar}
+\date{\vspace{-0.6em}Code, logs and run instructions: \texttt{alphaevolve-strategy-bandit} (GitHub link / ZIP; see \texttt{README.md})\vspace{-1em}}
+
+\begin{document}
+\maketitle
+
+\section{Background}
+AlphaEvolve \cite{novikov} turns a large language model into the mutation operator of an
+evolutionary search over programs. A user supplies an initial program with
+\texttt{EVOLVE-BLOCK} markers and an automatic evaluator. In every step a
+\emph{prompt sampler} shows the LLM a parent program, a few other good programs and an
+instruction; the LLM answers with SEARCH/REPLACE diffs; the edited program is run and scored;
+and a program database (greedy elites plus islands) decides which programs are shown in
+later prompts. In our paper analysis we argued that the paper evaluates its results more
+carefully than its \emph{method}: every ablation removes a component, but there is no
+equal-budget comparison with simple sampling, and later work found that simple baselines are
+competitive \cite{gideoni}.
+
+In November 2026 DeepMind released a minimal official implementation of AlphaEvolve
+\cite{repo}. Reading it, we noticed that its prompt sampler fills the instruction slot by
+drawing \emph{uniformly at random} from five fixed phrasings (Table~\ref{tab:arms}),
+regardless of how well each has worked so far. That is a classic exploration--exploitation
+problem left unlearned, and it is the component we modify. Choosing variation operators with a bandit is an
+established idea in evolutionary computation (adaptive operator selection \cite{fialho}), and ShinkaEvolve uses a
+bandit to choose between LLMs \cite{shinka}; we apply it to the instruction.
+
+\section{Our modification: a UCB1 instruction bandit}
+We treat the five official instructions as the arms of a multi-armed bandit. Before each
+LLM call the sampler picks arm
+\[
+a_t=\arg\max_a\Big(\hat\mu_a+c\sqrt{\ln t / n_a}\Big),
+\]
+where $n_a$ is how often arm $a$ has been used, $\hat\mu_a$ its mean reward and $c=1$ (UCB1 \cite{auer}).
+Each arm is first tried once. The reward is binary: $r=1$ if the child program scores
+strictly higher than the parent it was edited from, and $r=0$ otherwise (including failed
+edits, crashes and invalid programs). Everything else in the prompt, including the two other
+randomised slots (``focus on simplifying'' and the chain-of-thought trigger), the parent and
+inspiration programs, and the diff format, is produced exactly as in the official sampler. Because
+AlphaEvolve runs several asynchronous workers, an arm is chosen when a prompt is built and
+updated when its evaluation returns; arms that are in flight are counted so that parallel workers
+do not all start on the same arm. The change is about 60 lines
+(\texttt{bandit\_ae/prompt\_samplers.py}).
+
+\begin{table}[h]
+\centering\small
+\caption{The five official task instructions (arms), with the short names we use.}
+\label{tab:arms}
+\begin{tabular}{@{}lp{0.78\linewidth}@{}}
+\toprule
+\texttt{combine} & Propose modifications to current program that combine the strengths of all the programs above\ldots\\
+\texttt{crazy} & Suggest a crazy idea of how we can improve our implementation.\\
+\texttt{very\_crazy} & \ldots something that definitely nobody else would think of. Make it crazy with a capital C.\\
+\texttt{new\_idea} & Suggest a new idea to improve the code.\\
+\texttt{optimization} & Suggest a new idea to improve the code that is inspired by your expert knowledge of optimization.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experimental setup}
+\textbf{Baseline.} DeepMind's official minimal AlphaEvolve (commit \texttt{c426949}), run
+unmodified: official step loop, \texttt{TemplatePromptSampler},
+\texttt{GreedyAndIslandsDatabase} (5 islands), diff parser, and the bundled circle-packing
+problem and configuration (28 circles in the unit square, maximise the sum of radii; budget
+100 LLM calls; 4 asynchronous workers). We made two substitutions so that it runs locally
+and for free, both through the official module interfaces: (i) the Gemini API client is
+replaced by a local \texttt{qwen2.5-coder:7b} model served by Ollama (temperature 0.8,
+up to 2048 output tokens), and (ii) the Docker sandbox is replaced by a local subprocess that
+uses the official Docker evaluator's own script builder and result parser, with a 60\,s
+timeout.
+
+\textbf{Conditions} (identical model, problem, evaluator and budget):
+(1) \emph{Baseline}: official uniform instruction sampling;
+(2) \emph{Bandit (ours)}: identical except the instruction is chosen by UCB1;
+(3) \emph{Best-of-N}: no evolution: every call edits the initial program and no other
+programs are shown, the equal-budget baseline the paper does not report.
+Each condition was run with 5 seeds (seeding Python's and NumPy's RNGs and the per-call
+LLM seeds). The three conditions for a given seed ran at the same time on one Apple M5 Pro
+(24\,GB), so they saw the same machine load. Asynchronous workers and batched inference
+make runs not bit-for-bit reproducible, which is why we use several seeds.
+
+\section{Results}
+Table~\ref{tab:main} and Figure~\ref{fig:main} summarise the 15 runs (1{,}500 LLM calls).
+\begin{table}[h]
+\centering\small
+\caption{Best score per run (sum of radii; initial program 0.960). ``Re-scored'' re-runs each run's best program
+10 times with different random seeds (\texttt{scripts/verify\_best.py}), because the official evaluator scores a program
+once and most evolved programs are random. Two-sided Mann--Whitney U on logged scores: bandit vs.\ baseline
+$p=0.84$, baseline vs.\ best-of-N $p=0.42$, bandit vs.\ best-of-N $p=0.15$. Spread, bandit vs.\ baseline
+(Levene, median-centred): $p=0.03$.}
+\label{tab:main}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & s0 & s1 & s2 & s3 & s4 & Mean $\pm$ sd & Median & Re-scored mean \\
+\midrule
+Baseline (official) & 1.290 & 2.122 & 1.438 & 2.464 & \textbf{2.515} & 1.966 $\pm$ 0.572 & 2.122 & 1.844 \\
+Bandit (ours) & 2.047 & 2.268 & 2.271 & 2.213 & 2.168 & \textbf{2.194 $\pm$ 0.092} & \textbf{2.213} & \textbf{2.154} \\
+Best-of-N & 1.210 & 1.686 & 1.429 & 1.807 & 2.407 & 1.708 $\pm$ 0.454 & 1.686 & 1.699 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.58\linewidth]{../results/figures/best_so_far.png}\hfill
+\includegraphics[width=0.40\linewidth]{../results/figures/final_scores.png}
+\caption{Left: best score found so far (mean $\pm$ sd over 5 seeds). Right: final best score of each run.}
+\label{fig:main}
+\end{figure}
+
+\textbf{Final scores.} The bandit has the highest mean (2.19 vs.\ 1.97 for the official baseline and 1.71 for
+best-of-N) and the highest median, and it was best on 3 of the 5 seeds. The difference in the mean is
+\emph{not} statistically significant ($p=0.84$): the baseline's five runs are split into two groups, three good runs
+(2.12--2.52, including the two best runs of the whole study) and two that stalled near 1.3--1.4. All five bandit runs
+landed between 2.05 and 2.27. The difference in spread is significant at the 5\% level (Levene $p=0.03$), but we chose
+that test after seeing the data and have only five runs per arm, so we treat it as a hypothesis, not a finding.
+
+\textbf{Evolution vs.\ best-of-N.} Both evolutionary conditions beat best-of-N on average, as the paper's
+ablations suggest, but again not significantly, and one best-of-N run (2.41) beat every bandit run. With 100 calls
+and a 7B model, simply sampling 100 edits of the starting program is a competitive baseline, in line with
+\cite{gideoni}.
+
+\textbf{Re-scoring.} 11 of the 15 best programs are random (their score changes from run to run). Re-running them showed
+that the logged score is often a lucky draw: for baseline seeds 0 and 2 the logged 1.29 and 1.44 were near the top of
+the program's range (re-scored means 1.17 and 1.15). Every best program was still valid on every re-run. After
+re-scoring the ranking is the same (bandit 2.15, baseline 1.84, best-of-N 1.70).
+
+\textbf{Where the LLM calls go.} Only about 3\% of calls produced a child that beat its parent in every condition
+(2.8\% baseline, 3.8\% bandit, 3.2\% best-of-N). About 44\% of calls returned a SEARCH block that did not match
+the code, so the program was unchanged; in the cases we inspected the 7B model had re-indented the official two-space code.
+A further 34--40\% crashed or timed out and 7\% produced an invalid packing.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\linewidth]{../results/figures/bandit_arms.png}
+\caption{Left: how often the bandit chose each instruction over time (all seeds). Right: the share of calls in which
+the child beat its parent, by instruction and condition.}
+\label{fig:arms}
+\end{figure}
+
+\textbf{What the bandit learned.} Very little that generalises (Figure~\ref{fig:arms}). Over all seeds its choices
+stayed close to uniform (18--23\% per instruction). Within a run it did concentrate on whichever instruction produced
+its first improvements, but that was a different one in different seeds: \texttt{new\_idea} in seeds 0--2,
+\texttt{crazy} in seed 3, \texttt{combine} in seed 4. The success rates by instruction also disagree between
+the two conditions: \texttt{new\_idea} was the best arm under the bandit (7.0\%) but average under the baseline
+(2.9\%), where \texttt{crazy} was best (4.3\%). Each rate rests on 0--8 successes, so none of these differences is reliable.
+
+\section{Discussion}
+\textbf{Did the modification work?} Partly. Its worst run (2.05) beat both of the baseline's stalled runs, and it had the best
+average result, but we cannot claim it is better: five runs per condition cannot separate a 0.23 difference from
+the baseline's large run-to-run variation. Our most interesting observation is that the bandit runs were much more
+consistent. One plausible mechanism is that the bandit keeps re-using the instruction that last produced an
+improvement, which keeps a productive line of edits going instead of diluting it across five instructions; a stalled
+baseline run never got that focus. Testing this would need more seeds.
+
+\textbf{Why the bandit could not learn more.} The reward is too rare: with $\approx$3\% successes, a run gives the
+bandit only 1--10 positive rewards to split across five arms, about as many as the exploration term needs before it
+stops treating arms as equal. The instructions may also simply matter less than other factors: most calls fail
+before the instruction can make a difference (bad diff or crash); only the $\approx$14\% of calls that changed the
+code and ran successfully could show an effect of the instruction. A denser reward (the size of the improvement, or rewarding valid changes) or a larger budget would give a
+bandit more to learn from.
+
+\textbf{What this says about AlphaEvolve.} (1) Run-to-run variation is large: the same official system scored
+from 1.29 to 2.52 on the same problem. This supports our earlier criticism that the paper reports single runs
+without variance. (2) The equal-budget best-of-N baseline is not far behind and sometimes ahead, so the benefit of
+the evolutionary loop should be shown with this comparison, not only with ablations. (3) Scoring random programs once
+rewards luck; re-evaluating or seeding top programs would make the database more reliable.
+
+\textbf{Limitations.} A 7B local model instead of Gemini (the high diff-failure rate is a property of this model,
+not of AlphaEvolve); one problem; 100 calls per run; 5 seeds; asynchronous runs are not exactly reproducible; and
+generated code ran without the Docker sandbox. A larger study would use more seeds and budget, a stronger model,
+and more problems from the official repository.
+
+
+\begin{thebibliography}{9}\small
+\bibitem{novikov} A. Novikov et al. AlphaEvolve: A coding agent for scientific and algorithmic discovery. arXiv:2506.13131, 2025.
+\bibitem{repo} Google DeepMind. \texttt{github.com/google-deepmind/alphaevolve} (minimal implementation, released Nov.~2026).
+\bibitem{gideoni} Gideoni, Risi, Gal. Simple Baselines are Competitive with Code Evolution. arXiv:2602.16805, 2026.
+\bibitem{auer} P. Auer, N. Cesa-Bianchi, P. Fischer. Finite-time analysis of the multiarmed bandit problem. Machine Learning 47, 2002.
+\bibitem{fialho} \'A. Fialho et al. Adaptive operator selection with dynamic multi-armed bandits. GECCO, 2008.
+\bibitem{shinka} R. Lange, Y. Imajuku, E. Cetin. ShinkaEvolve. arXiv:2509.19349, 2025.
+\end{thebibliography}
+\end{document}

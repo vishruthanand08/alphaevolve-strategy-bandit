@@ -1,0 +1,44 @@
+{
+ "conclusion_paragraph": "The paper presents a system that keeps generating, checking and improving ideas, and it runs in production at Google scale. On DeepMind's own released code, our bandit made runs more consistent but not significantly better, and best-of-N stayed close: the comparisons the paper is missing matter.",
+ "results_title": "The bandit was more consistent, not significantly better",
+ "results_big": "2.19 vs 1.97",
+ "results_big_caption": "mean final score, bandit vs official (start: 0.96); p = 0.84",
+ "results_card2": "Bandit runs: 2.05–2.27. Official runs: 1.29–2.52, two stalled and two were the best of all. Best-of-N averaged 1.71, but one run hit 2.41.",
+ "results_card3": "Five seeds cannot separate the means. The spread is the real difference.",
+ "analysis_title": "Why the bandit had little to learn from",
+ "analysis_banner": "What the bandit picked, and how often each instruction worked",
+ "analysis_figure": "bandit_arms.png",
+ "analysis_note1": "Only 3% of calls beat their parent, so each run gave the bandit 1–10 rewards to learn from.",
+ "analysis_bullets": [
+  [
+   [
+    "No universal best instruction: ",
+    true
+   ],
+   [
+    "the favourite differed by seed (new idea ×3, crazy, combine)",
+    false
+   ]
+  ],
+  [
+   [
+    "Most calls fail first: ",
+    true
+   ],
+   [
+    "44% of edits never applied (7B model broke the indentation); 35–40% crashed",
+    false
+   ]
+  ],
+  [
+   [
+    "Single random draws: ",
+    true
+   ],
+   [
+    "re-scoring cut two official runs' logged scores by 0.12–0.28",
+    false
+   ]
+  ]
+ ]
+}

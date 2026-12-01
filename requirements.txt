@@ -1,0 +1,9 @@
+# Python 3.11. Pinned versions used for the reported results.
+numpy==1.26.4
+scipy==1.13.1
+matplotlib==3.9.2
+PyYAML==6.0.3
+typing_extensions==4.15.0
+# imported by DeepMind's official src/ (Gemini client, Docker evaluator); not called by our runs
+google-genai==1.57.0
+docker==7.1.0

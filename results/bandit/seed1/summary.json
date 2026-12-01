@@ -1,0 +1,44 @@
+{
+  "condition": "bandit",
+  "seed": 1,
+  "model": "qwen2.5-coder:7b",
+  "num_llm_calls": 100,
+  "num_coroutines": 4,
+  "initial_score": 0.9597638813867484,
+  "best_score": 2.2676196585915327,
+  "step_stats": {
+    "successful_steps": 61,
+    "failed_steps": 39
+  },
+  "error_stats": {
+    "CodeExecutionError": 39
+  },
+  "llm_usage": {
+    "calls": 103,
+    "prompt_tokens": 177314,
+    "output_tokens": 111720
+  },
+  "wall_seconds": 4076.1,
+  "bandit_final": {
+    "combine": {
+      "pulls": 19,
+      "mean": 0.0
+    },
+    "crazy": {
+      "pulls": 19,
+      "mean": 0.0
+    },
+    "very_crazy": {
+      "pulls": 19,
+      "mean": 0.0
+    },
+    "new_idea": {
+      "pulls": 22,
+      "mean": 0.045454545454545456
+    },
+    "optimization": {
+      "pulls": 21,
+      "mean": 0.0
+    }
+  }
+}

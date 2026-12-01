@@ -1,0 +1,23 @@
+{
+  "condition": "baseline",
+  "seed": 3,
+  "model": "qwen2.5-coder:7b",
+  "num_llm_calls": 100,
+  "num_coroutines": 4,
+  "initial_score": 0.9597638813867484,
+  "best_score": 2.464000931338689,
+  "step_stats": {
+    "successful_steps": 64,
+    "failed_steps": 36
+  },
+  "error_stats": {
+    "CodeExecutionError": 36
+  },
+  "llm_usage": {
+    "calls": 103,
+    "prompt_tokens": 171895,
+    "output_tokens": 98310
+  },
+  "wall_seconds": 6202.0,
+  "bandit_final": null
+}
