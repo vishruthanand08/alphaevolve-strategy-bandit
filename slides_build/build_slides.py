@@ -110,7 +110,7 @@ set_paragraphs(shape_by_name(n2, "Text 7"), [
 ])
 shape_by_name(n2, "Text 4").height = Inches(3.2)
 shape_by_name(n2, "Text 7").height = Inches(3.2)
-set_text(n2, "Text 8", "Code: alphaevolve-strategy-bandit; official repo at commit c426949")
+set_text(n2, "Text 8", "Code: github.com/vishruthanand08/alphaevolve-strategy-bandit · official repo at commit c426949")
 
 # N3: results (clone of slide 12: chart + three cards)
 n3 = clone_slide(prs, S[11])

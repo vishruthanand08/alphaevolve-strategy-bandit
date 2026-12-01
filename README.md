@@ -17,6 +17,8 @@ maximise the sum of radii; 100 LLM calls; 4 async workers), with 5 seeds each:
 | `bandit` | Identical except the instruction is chosen by UCB1 (ours) |
 | `best_of_n` | No evolution: every call edits the initial program (equal-budget baseline) |
 
+Repository: https://github.com/vishruthanand08/alphaevolve-strategy-bandit
+
 Results: `results/summary_table.md`, `results/summary.json`, `results/figures/`; the report is in `report/report.pdf`.
 
 ## Layout
