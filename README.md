@@ -30,7 +30,8 @@ bandit_ae/
 scripts/
   run_all.py           runs all conditions x seeds (skips finished runs)
   analyze.py           summary table, Mann-Whitney U tests, figures
-third_party/deepmind_alphaevolve/   official repo at commit c426949, unmodified
+third_party/deepmind_alphaevolve/   official repo at commit c426949, unmodified (not committed here; the ZIP
+                                    includes its src/, LICENSE and README; otherwise clone it, see Install)
 results/<condition>/seed<k>/        log.jsonl (every LLM call), best_program.py, summary.json, stdout.txt
 report/                             report.tex / report.pdf
 ```
