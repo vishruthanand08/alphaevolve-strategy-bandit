@@ -22,16 +22,17 @@ LABEL = {"baseline": "AlphaEvolve (official, uniform instructions)",
          "bandit": "AlphaEvolve + UCB instruction bandit (ours)",
          "best_of_n": "Best-of-N (no evolution)"}
 SHORT = {"baseline": "Baseline", "bandit": "Bandit (ours)", "best_of_n": "Best-of-N"}
-COLOR = {"baseline": "#12213A", "bandit": "#C9552B", "best_of_n": "#8C8C8C"}
+# Georgia Tech palette: navy, gold, gray
+COLOR = {"baseline": "#003057", "bandit": "#B3A369", "best_of_n": "#8C8C8C"}
 ARMS = ["combine", "crazy", "very_crazy", "new_idea", "optimization"]
-ARM_COLOR = {"combine": "#12213A", "crazy": "#2A7F8E", "very_crazy": "#C9552B",
-             "new_idea": "#E3A33B", "optimization": "#7A6FA8"}
+ARM_COLOR = {"combine": "#003057", "crazy": "#008C95", "very_crazy": "#B3A369",
+             "new_idea": "#EAAA00", "optimization": "#64CCC9"}
 OUTCOMES = ["error", "invalid", "unchanged", "no_gain", "improved"]
 OUT_LABEL = {"error": "Edit/run error", "invalid": "Invalid packing (-inf)",
              "unchanged": "Diff did not apply (same code)",
              "no_gain": "Changed, not better than parent", "improved": "Beat its parent"}
-OUT_COLOR = {"error": "#B9B9B9", "invalid": "#8C8C8C", "unchanged": "#D9CFC1",
-             "no_gain": "#2A7F8E", "improved": "#C9552B"}
+OUT_COLOR = {"error": "#B9B9B9", "invalid": "#8C8C8C", "unchanged": "#D6DBD4",
+             "no_gain": "#008C95", "improved": "#857437"}
 
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
 

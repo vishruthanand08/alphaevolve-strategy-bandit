@@ -72,9 +72,9 @@ const doc = new Document({
   styles: {
     default: { document: { run: { font, size: 23 } } },
     paragraphStyles: [
-      { id: "Title", name: "Title", basedOn: "Normal", run: { font, size: 40, bold: true, color: "12213A" }, paragraph: { spacing: { before: 0, after: 120 } } },
-      { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", run: { font, size: 30, bold: true, color: "C9552B" }, paragraph: { spacing: { before: 360, after: 120 }, keepNext: true, outlineLevel: 1 } },
-      { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", run: { font, size: 24, bold: true, color: "12213A" }, paragraph: { spacing: { before: 200, after: 60 }, keepNext: true, outlineLevel: 2 } },
+      { id: "Title", name: "Title", basedOn: "Normal", run: { font, size: 40, bold: true, color: "003057" }, paragraph: { spacing: { before: 0, after: 120 } } },
+      { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", run: { font, size: 30, bold: true, color: "857437" }, paragraph: { spacing: { before: 360, after: 120 }, keepNext: true, outlineLevel: 1 } },
+      { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", run: { font, size: 24, bold: true, color: "003057" }, paragraph: { spacing: { before: 200, after: 60 }, keepNext: true, outlineLevel: 2 } },
     ],
   },
   sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } }, children }],
